@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "cap:sync": "vite build && npx cap sync",
     "cap:android": "vite build && npx cap sync && npx cap open android",
-    "cap:ios": "vite build && npx cap sync && npx cap open ios"
+    "cap:ios": "vite build && npx cap sync && npx cap open ios",
+    "test:receipt": "node --experimental-strip-types --test tests/receipt.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.1",
