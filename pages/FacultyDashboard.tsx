@@ -555,21 +555,13 @@ const FacultyDashboard: React.FC = () => {
               {activeStudentResponse.student_email && selectedAssessment && (
                 <button
                   onClick={async () => {
-                    const ok = await emailService.sendStudentResultEmail({
-                      studentName: activeStudentResponse.student_name || 'Student',
-                      studentEmail: activeStudentResponse.student_email!,
-                      rollNumber: activeStudentResponse.roll_number,
-                      assessmentTitle: selectedAssessment.title,
-                      subject: selectedAssessment.subject,
-                      score: activeStudentResponse.score,
-                      totalQuestions: questions.length,
-                      timeTakenSeconds: activeStudentResponse.time_taken
-                    });
-                    if (ok) alert(`Result email sent to ${activeStudentResponse.student_email}!`);
+                    if (!window.confirm('Verify the stored student address before sending a receipt. No grade will be emailed. Continue?')) return;
+                    const ok = await emailService.sendStudentReceipt(activeStudentResponse.id);
+                    alert(ok ? 'Receipt accepted for sending.' : 'Receipt not sent. Check configuration and authorization.');
                   }}
                   className="bg-teal-700 hover:bg-teal-800 text-white font-bold px-3 py-2.5 rounded-xl text-xs transition-all cursor-pointer"
                 >
-                  ✉️ Resend Email
+                  ✉️ Send Receipt
                 </button>
               )}
               <button

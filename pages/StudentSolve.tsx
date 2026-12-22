@@ -3,7 +3,6 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { db } from '../db';
 import { Assessment, Question } from '../types';
 import { generateLayout, createSeededRandom, seededShuffle, stringToSeed } from '../layoutGenerator';
-import { emailService } from '../emailService';
 
 const StudentSolve: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -393,35 +392,8 @@ const StudentSolve: React.FC = () => {
 
             setHasSubmitted(true);
 
-            // Fire-and-forget email notifications — don't block navigation on email failure
-            if (studentEmail.trim()) {
-                emailService.sendStudentResultEmail({
-                    studentName: studentName.trim() || 'Student',
-                    studentEmail: studentEmail.trim(),
-                    rollNumber: rollNumber.trim().toUpperCase(),
-                    assessmentTitle: assessment!.title,
-                    subject: assessment!.subject,
-                    score: correctCount,
-                    totalQuestions: questions.length,
-                    timeTakenSeconds: durationSeconds,
-                    violations: violationsRef.current
-                }).catch(e => console.warn('[Email] Student email failed:', e));
-            }
-
-            if (assessment?.faculty_email) {
-                emailService.sendFacultyReportEmail({
-                    facultyEmail: assessment.faculty_email,
-                    facultyName: assessment.faculty_name,
-                    studentName: studentName.trim() || 'Student',
-                    rollNumber: rollNumber.trim().toUpperCase(),
-                    studentEmail: studentEmail.trim() || 'Not Provided',
-                    assessmentTitle: assessment.title,
-                    subject: assessment.subject,
-                    score: correctCount,
-                    totalQuestions: questions.length,
-                    timeTakenSeconds: durationSeconds
-                }).catch(e => console.warn('[Email] Faculty email failed:', e));
-            }
+            // Guest submissions must not trigger outbound email. Faculty can
+            // request a minimal receipt after reviewing the stored address.
 
             navigate('/success', {
                 state: {

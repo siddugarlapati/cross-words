@@ -55,7 +55,7 @@ Create a `.env` file in the root directory:
 VITE_SUPABASE_URL=https://wdtoqtuphothvfixeguo.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 VITE_GEMINI_API_KEY=your_gemini_api_key
-VITE_RESEND_API_KEY=your_resend_api_key
+RESEND_API_KEY=your_server_only_resend_api_key
 ```
 
 ### 3. Local Development
@@ -97,3 +97,12 @@ Database table setup for Supabase (`public` schema):
 ## 🛡️ License
 
 Copyright © 2026 AutoCross-Edu • Anurag University Educational Platform. All rights reserved.
+
+
+## Faculty receipt security and rollout
+
+The browser no longer holds an email provider credential or sends notifications directly. Guest submissions do not send mail. A verified, institution-domain faculty account may request a minimal receipt only for a response under its own assessment; the server resolves the recipient through the caller's Supabase session and requires an explicit institution-domain recipient allowlist. No scores or personal report contents are included, because guest-submitted scores and addresses are not yet authoritative. Duplicate provider requests use a receipt-specific idempotency key.
+
+Configure runtime RESEND_API_KEY and RESEND_FROM_EMAIL; set RECEIPT_FACULTY_DOMAINS and RECEIPT_STUDENT_DOMAINS to institution-approved comma-separated domains. Set ASSESSMENT_RECEIPTS_ENABLED=true only after staging verification. Do not pass email credentials to Vite or as Docker build args. If an actual key was used in a previous client build, rotate it in the provider and review usage logs with the institution administrator.
+
+**Still required before a public production deployment:** review database role mutation permissions (users can currently update their own profile role), restrict assessment/question exposure without breaking the guest workflow, move grading to an authoritative server-side process, and add a durable notification rate limit and audit trail. Use synthetic accounts and data on staging; do not apply schema changes to the deployed university instance without the owner's permission.
